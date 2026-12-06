@@ -1,5 +1,5 @@
 # Uso de IA: Claude (Anthropic) me ayudó a escribir y corregir este código.
-# Feature store hecho a mano: features versionadas en una tabla Delta (Práctica 3, Ej4)
+# Feature store hecho a mano: features versionadas en una tabla Delta (Práctica 4, Ej4)
 import os
 
 from pyspark.sql import DataFrame, SparkSession

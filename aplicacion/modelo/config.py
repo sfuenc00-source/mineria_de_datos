@@ -114,15 +114,15 @@ ESQUEMA_EMPRESAS_BRONZE = StructType([
 ])
 
 # ---------------------------------------------------------------------------
-# Práctica 3: aprendizaje no supervisado y MLOps
+# Práctica 4: aprendizaje no supervisado y MLOps
 # ---------------------------------------------------------------------------
 # Semillas (hay dos fuentes de azar distintas y se fijan por separado)
 SEMILLA_MODELO = 1    # seed de KMeans: fija la inicialización de los centroides
 SEMILLA_HYPEROPT = 42  # rstate de Hyperopt: fija qué valores de k se prueban y en qué orden
 
 # Datos del Ej1/Ej2: solo BBVA, Valor de Apertura (Open) y Valor de Cierre (Close) de la gold
-TICKER_P3 = "BBVA.MC"
-COLUMNAS_P3 = ["Open", "Close"]
+TICKER_P4 = "BBVA.MC"
+COLUMNAS_P4 = ["Open", "Close"]
 
 # Búsqueda de k
 K_MIN = 2
@@ -142,3 +142,15 @@ K_EJ4 = 6             # k elegido en el Ej1 y el Ej2
 # Ej5: otra empresa de la gold (Santander) en un experimento distinto
 TICKER_EJ5 = "SAN.MC"
 EXPERIMENTO_EJ5 = "kmeans_SAN"
+
+# ---------------------------------------------------------------------------
+# Práctica 4, Clase 2: correlación, KMeans y Gaussian Mixture
+# ---------------------------------------------------------------------------
+# Ej6: variables de la matriz de correlación de Pearson
+COLUMNAS_CORRELACION = ["Open", "High", "Low", "Close", "Volume", "Return", "RangeLow", "RangeOpen", "Sentimiento"]
+
+# Ej9: variables NO redundantes elegidas a partir del Ej6 (el comportamiento del día, no el nivel de precio)
+COLUMNAS_EJ9 = ["Return", "RangeOpen"]
+KS_EJ9 = [2, 3, 4, 5]                      # valores de k a probar (el enunciado pide al menos tres)
+EXPERIMENTO_EJ9_KMEANS = "kmeans_mercado"  # experimentos: algoritmo_datos
+EXPERIMENTO_EJ9_GMM = "gmm_mercado"

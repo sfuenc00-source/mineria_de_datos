@@ -1,5 +1,5 @@
 # Uso de IA: Claude (Anthropic) me ayudó a escribir y corregir este código.
-# Utilidades de MLflow: configuración, registro y consulta de runs (Práctica 3, Ej1 a Ej3)
+# Utilidades de MLflow: configuración, registro y consulta de runs (Práctica 4, Ej1 a Ej3)
 import os
 from pathlib import Path
 

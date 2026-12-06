@@ -6,13 +6,13 @@ from spark_session import create_spark_session
 from modelo import config, pipeline_ml, busqueda, experimentos, feature_store, tablas_delta
 from vista import consola as vista
 
-# Práctica 3, Clase 1: sistema MLOps (pipeline + MLflow + Hyperopt) probado con KMeans.
+# Práctica 4, Clase 1: sistema MLOps (pipeline + MLflow + Hyperopt) probado con KMeans.
 # Todos los ejercicios usan los datos de la capa gold (Práctica 2): BBVA, Open y Close.
 
 
 def _datos(spark):
     hechos = tablas_delta.leer_delta(spark, config.RUTA_GOLD_HECHOS)
-    return pipeline_ml.cargar_datos(hechos, config.TICKER_P3, config.COLUMNAS_P3)
+    return pipeline_ml.cargar_datos(hechos, config.TICKER_P4, config.COLUMNAS_P4)
 
 
 def _ej1(spark):
@@ -21,10 +21,10 @@ def _ej1(spark):
     vista.titulo("Ej1")
     pipeline_ml.fijar_semillas(config.SEMILLA_MODELO)
     datos = _datos(spark)
-    vista.mostrar_mensaje(f"Datos: {config.TICKER_P3}, columnas {config.COLUMNAS_P3}, {datos.count()} días")
+    vista.mostrar_mensaje(f"Datos: {config.TICKER_P4}, columnas {config.COLUMNAS_P4}, {datos.count()} días")
 
     # Se prueba un pipeline (VectorAssembler + KMeans) por cada k, sin Hyperopt, y se compara la silhouette
-    resultados = busqueda.probar_ks(datos, config.COLUMNAS_P3, config.EXPERIMENTO_EJ1,
+    resultados = busqueda.probar_ks(datos, config.COLUMNAS_P4, config.EXPERIMENTO_EJ1,
                                     config.SEMILLA_MODELO, config.K_MIN, config.K_MAX)
     for r in resultados:
         vista.mostrar_mensaje(f"k={r['k']}: silhouette = {r['silhouette']:.4f}")
@@ -35,9 +35,9 @@ def _ej1(spark):
     modelo = experimentos.cargar_modelo(mejor["run_id"])
     predicciones = modelo.transform(datos)
     vista.mostrar_clusters(pipeline_ml.tamanos_clusters(predicciones), pipeline_ml.centros(modelo))
-    nuevos = datos.orderBy(F.col("Date").desc()).limit(5).select(*config.COLUMNAS_P3)
+    nuevos = datos.orderBy(F.col("Date").desc()).limit(5).select(*config.COLUMNAS_P4)
     vista.mostrar_mensaje("Clasificación de 5 datos nuevos (Open, Close) con el modelo recuperado de MLflow:")
-    vista.mostrar_filas(pipeline_ml.clasificar(modelo, nuevos, config.COLUMNAS_P3), 5)
+    vista.mostrar_filas(pipeline_ml.clasificar(modelo, nuevos, config.COLUMNAS_P4), 5)
     vista.mostrar_comentario(
         "Se monta un Pipeline de MLlib con VectorAssembler (Transformer: junta Open y Close en un vector) y "
         "KMeans (Estimator). Un solo fit entrena todas las etapas y devuelve un PipelineModel, que se guarda en "
@@ -59,7 +59,7 @@ def _ej2(spark):
     pipeline_ml.fijar_semillas(config.SEMILLA_MODELO)
     datos = _datos(spark)
     mejor_k, trials = busqueda.buscar_k(
-        datos, config.COLUMNAS_P3, config.EXPERIMENTO_KMEANS,
+        datos, config.COLUMNAS_P4, config.EXPERIMENTO_KMEANS,
         config.SEMILLA_MODELO, config.SEMILLA_HYPEROPT,
         config.K_MIN, config.K_MAX, config.MAX_EVALS)
     for intento in trials.trials:
@@ -108,13 +108,13 @@ def _ej4(spark):
     escrita = feature_store.guardar_version(spark, datos, ruta, version)
     vista.mostrar_mensaje(f"Versión {version} guardada en {ruta}" if escrita else
                           f"La versión {version} ya estaba guardada: no se reescribe (las versiones no se modifican)")
-    recuperadas = feature_store.recuperar_version(spark, ruta, version, config.TICKER_P3, config.COLUMNAS_P3)
+    recuperadas = feature_store.recuperar_version(spark, ruta, version, config.TICKER_P4, config.COLUMNAS_P4)
     vista.mostrar_mensaje(f"Features recuperadas de la versión {version}: {recuperadas.count()} filas")
 
     # Se entrena con las features originales y con las recuperadas (misma seed y mismo k) y se comparan
     k, semilla = config.K_EJ4, config.SEMILLA_MODELO
-    modelo_a, pred_a = pipeline_ml.entrenar(datos, config.COLUMNAS_P3, k, semilla)
-    modelo_b, pred_b = pipeline_ml.entrenar(recuperadas, config.COLUMNAS_P3, k, semilla)
+    modelo_a, pred_a = pipeline_ml.entrenar(datos, config.COLUMNAS_P4, k, semilla)
+    modelo_b, pred_b = pipeline_ml.entrenar(recuperadas, config.COLUMNAS_P4, k, semilla)
     for nombre, modelo, pred in (("originales", modelo_a, pred_a), ("recuperadas v1", modelo_b, pred_b)):
         vista.mostrar_mensaje(f"Features {nombre}: silhouette = {pipeline_ml.silhouette(modelo, pred):.6f}, "
                               f"davies_bouldin = {pipeline_ml.davies_bouldin(modelo, pred):.6f}")
@@ -137,12 +137,12 @@ def _ej5(spark):
     vista.titulo("Ej5")
     pipeline_ml.fijar_semillas(config.SEMILLA_MODELO)
     hechos = tablas_delta.leer_delta(spark, config.RUTA_GOLD_HECHOS)
-    datos = pipeline_ml.cargar_datos(hechos, config.TICKER_EJ5, config.COLUMNAS_P3)
-    vista.mostrar_mensaje(f"Datos: {config.TICKER_EJ5}, columnas {config.COLUMNAS_P3}, {datos.count()} días")
+    datos = pipeline_ml.cargar_datos(hechos, config.TICKER_EJ5, config.COLUMNAS_P4)
+    vista.mostrar_mensaje(f"Datos: {config.TICKER_EJ5}, columnas {config.COLUMNAS_P4}, {datos.count()} días")
 
     # Misma búsqueda del Ej2 sobre otra empresa, en su propio experimento
     mejor_k, _ = busqueda.buscar_k(
-        datos, config.COLUMNAS_P3, config.EXPERIMENTO_EJ5,
+        datos, config.COLUMNAS_P4, config.EXPERIMENTO_EJ5,
         config.SEMILLA_MODELO, config.SEMILLA_HYPEROPT,
         config.K_MIN, config.K_MAX, config.MAX_EVALS)
     vista.mostrar_mensaje(f"Número de agrupaciones seleccionado por Hyperopt para {config.TICKER_EJ5}: k = {mejor_k}")

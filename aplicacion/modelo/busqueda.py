@@ -1,5 +1,5 @@
 # Uso de IA: Claude (Anthropic) me ayudó a escribir y corregir este código.
-# Búsqueda automática del mejor k de KMeans con Hyperopt y MLflow (Práctica 3, Ej2)
+# Búsqueda automática del mejor k de KMeans con Hyperopt y MLflow (Práctica 4, Ej2)
 import mlflow
 import numpy as np
 from hyperopt import STATUS_OK, Trials, fmin, hp, tpe
@@ -64,4 +64,25 @@ def probar_ks(datos, columnas, nombre_experimento, semilla_modelo, k_min, k_max,
                 metricas={"silhouette": sil},
                 modelo=modelo)
         resultados.append({"k": k, "silhouette": sil, "run_id": run.info.run_id})
+    return resultados
+
+
+def probar_ks_completo(datos, columnas, nombre_experimento, algoritmo, semilla_modelo, ks, escalar=True):
+    # Ej9: entrena el algoritmo ("kmeans" o "gmm") para cada k de la lista y registra CADA entrenamiento como
+    # una run de MLflow: parámetros (algoritmo, k, columnas, escalar, seed), métricas (silhouette y
+    # Davies-Bouldin) y el modelo. Devuelve una lista de dicts con k, las dos métricas y el run_id.
+    experimentos.configurar(nombre_experimento)
+    datos = datos.cache()
+    resultados = []
+    for k in ks:
+        with mlflow.start_run() as run:
+            modelo, predicciones = pipeline_ml.entrenar(datos, columnas, k, semilla_modelo, escalar, algoritmo)
+            sil = pipeline_ml.silhouette(modelo, predicciones)
+            db = pipeline_ml.davies_bouldin(modelo, predicciones)
+            experimentos.registrar_intento(
+                parametros={"algoritmo": algoritmo, "k": k, "columnas": ",".join(columnas),
+                            "escalar": escalar, "seed_modelo": semilla_modelo},
+                metricas={"silhouette": sil, "davies_bouldin": db},
+                modelo=modelo)
+        resultados.append({"k": k, "silhouette": sil, "davies_bouldin": db, "run_id": run.info.run_id})
     return resultados
