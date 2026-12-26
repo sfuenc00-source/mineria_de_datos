@@ -47,12 +47,26 @@ def guardar_delta(df, ruta, modo="overwrite"):
     escritor.save(ruta)
 
 
-def merge_nuevos(spark, ruta, df_nuevos):
-    # Ej4: MERGE por (Ticker, Date). Solo inserta las filas que no existen en destino,
-    # así que ejecutarlo dos veces no duplica datos (carga idempotente).
+def merge_nuevos(spark, ruta, df_nuevos, condicion=CONDICION_CLAVE):
+    # Ej4: MERGE por (Ticker, Date) (o por la condición que se indique). Solo inserta las filas que no
+    # existen en destino, así que ejecutarlo dos veces no duplica datos (carga idempotente).
     destino = DeltaTable.forPath(spark, ruta)
     (destino.alias("d")
-        .merge(df_nuevos.alias("n"), CONDICION_CLAVE)
+        .merge(df_nuevos.alias("n"), condicion)
+        .whenNotMatchedInsertAll()
+        .execute())
+
+
+def actualizar_o_insertar(spark, ruta, df_nuevos, condicion=CONDICION_CLAVE):
+    # Práctica 3 (Ej5): MERGE que actualiza las filas que ya existen y añade las que no (upsert).
+    # Si la tabla todavía no existe se crea con los datos nuevos. Repetir la carga no duplica filas.
+    if not DeltaTable.isDeltaTable(spark, ruta):
+        guardar_delta(df_nuevos, ruta)
+        return
+    destino = DeltaTable.forPath(spark, ruta)
+    (destino.alias("d")
+        .merge(df_nuevos.alias("n"), condicion)
+        .whenMatchedUpdateAll()
         .whenNotMatchedInsertAll()
         .execute())
 

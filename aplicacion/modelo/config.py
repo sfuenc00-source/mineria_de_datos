@@ -154,3 +154,38 @@ COLUMNAS_EJ9 = ["Return", "RangeOpen"]
 KS_EJ9 = [2, 3, 4, 5]                      # valores de k a probar (el enunciado pide al menos tres)
 EXPERIMENTO_EJ9_KMEANS = "kmeans_mercado"  # experimentos: algoritmo_datos
 EXPERIMENTO_EJ9_GMM = "gmm_mercado"
+
+# ---------------------------------------------------------------------------
+# Práctica 3: streaming en tiempo real con Spark (Clase 1)
+# ---------------------------------------------------------------------------
+# Socket por el que datos.py envía las cotizaciones (una línea JSON por mensaje)
+HOST_STREAMING = "localhost"
+PUERTO_STREAMING = 8080
+
+# Micro-lotes de 10 segundos (el simulador manda una ronda de empresas cada 3 s)
+SEGUNDOS_MICROLOTE = 10
+
+# Detección de inactividad: micro-lotes vacíos seguidos tras los cuales se da el flujo por terminado.
+# Si todavía no ha llegado ningún dato se espera más, por si datos.py tarda en arrancar.
+UMBRAL_VACIOS = 3
+UMBRAL_VACIOS_INICIAL = 6
+
+# Ej1: tipo de cambio EUR/USD de Yahoo Finance
+TICKER_EURUSD = "EURUSD=X"
+
+# Ej3: cada mensaje del flujo. Con el esquema fijado, los "null" de los datos erróneos pasan a ser nulos.
+ESQUEMA_MENSAJE = StructType([
+    StructField("ticker", StringType(), True),
+    StructField("price", DoubleType(), True),
+    StructField("high", DoubleType(), True),
+    StructField("low", DoubleType(), True),
+    StructField("volume", LongType(), True),
+])
+
+# Capas del lago para los datos del flujo: bronze = lecturas tal cual llegan (incluidas las erróneas),
+# silver = lecturas validadas. La sesión diaria se integra en silver/ibex y en la gold (fact_cotizacion).
+RUTA_BRONZE_STREAMING = _ruta("data", "lake", "bronze", "ibex_streaming")
+RUTA_SILVER_STREAMING = _ruta("data", "lake", "silver", "ibex_streaming")
+
+# Simulador de datos del enunciado (no se modifica): primero junto a main.py y si no, en la carpeta MD
+RUTAS_SIMULADOR = [_ruta("datos.py"), _ruta("..", "..", "datos.py")]

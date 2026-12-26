@@ -7,3 +7,5 @@ prueba.py
 data/
 # salidas de ejecución guardadas en .txt
 salida_*.txt
+# historial de experimentos de MLflow (se genera al ejecutar)
+mlruns/
